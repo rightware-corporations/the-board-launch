@@ -1,7 +1,10 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import { createOrder } from "@/lib/orders.functions";
+import {
+  createOrder,
+  startPayment,
+} from "@/lib/orders.functions";
 import {
   clearReservationDraft,
   formatMoney,
@@ -23,8 +26,8 @@ export const Route = createFileRoute("/reserva/resumo")({
 });
 
 function ReservaResumo() {
-  const navigate = useNavigate();
   const submit = useServerFn(createOrder);
+  const beginPayment = useServerFn(startPayment);
 
   const [draft, setDraft] = useState<ReservationDraft | null>(null);
   const [consent, setConsent] = useState(false);
@@ -72,21 +75,27 @@ function ReservaResumo() {
         },
       });
 
-      /*
-       * A partir deste ponto a reserva oficial já existe no backend.
-       *
-       * Não gravamos qualquer cópia da reserva em localStorage.
-       * PostgreSQL/backend é a única fonte de verdade.
-       */
-
-      clearReservationDraft();
-
-      navigate({
-        to: "/confirmacao/$reference",
-        params: {
+      const payment = await beginPayment({
+        data: {
           reference: reservation.reference,
         },
       });
+
+      if (
+        typeof payment.checkoutUrl !== "string" ||
+        !payment.checkoutUrl
+      ) {
+        throw new Error(
+          "Não foi possível iniciar o pagamento.",
+        );
+      }
+
+      /*
+       * Só limpamos o rascunho depois de o backend
+       * devolver um checkout válido.
+       */
+      clearReservationDraft();
+      window.location.assign(payment.checkoutUrl);
     } catch (err) {
       setError(
         err instanceof Error

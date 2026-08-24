@@ -52,6 +52,13 @@ const getSchema = z.object({
     .max(40),
 });
 
+const startPaymentSchema = z.object({
+  reference: z
+    .string()
+    .min(4)
+    .max(40),
+});
+
 type ApiEnvelope<T> =
   | {
       ok: true;
@@ -64,6 +71,15 @@ type ApiEnvelope<T> =
         message?: string;
       };
     };
+
+type StartPaymentResponse = {
+  paymentSessionId: string;
+  gatewayReference?: string;
+  checkoutUrl: string;
+  status: string;
+  expiresAt: string;
+  reused?: boolean;
+};
 
 type BackendReservation = {
   reference: string;
@@ -208,6 +224,39 @@ export const createOrder =
         amountMt:
           reservation.totalAmount,
       };
+    });
+
+/**
+ * Starts the payment session for an existing reservation.
+ *
+ * Checkout URL generation and gateway details remain controlled
+ * by the backend; the frontend only receives the checkout target.
+ */
+export const startPayment =
+  createServerFn({
+    method: "POST",
+  })
+    .inputValidator(
+      (input: unknown) =>
+        startPaymentSchema.parse(input),
+    )
+    .handler(async ({ data }) => {
+      const response = await fetch(
+        `${apiBaseUrl()}/api/reservations/${encodeURIComponent(
+          data.reference,
+        )}/start-payment`,
+        {
+          method: "POST",
+
+          headers: {
+            accept: "application/json",
+          },
+        },
+      );
+
+      return readApi<StartPaymentResponse>(
+        response,
+      );
     });
 
 /**
