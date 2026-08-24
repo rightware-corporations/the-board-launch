@@ -1,4 +1,4 @@
-import { z } from "zod";
+﻿import { z } from "zod";
 import type { FastifyInstance } from "fastify";
 import { prisma } from "../../db/prisma.js";
 import { ok, fail, reference } from "../../shared/http.js";
@@ -17,6 +17,12 @@ const createReservationSchema = z.object({
   country: z.string().trim().min(2).max(80).optional(),
   city: z.string().trim().min(2).max(80).optional(),
 });
+
+const reusablePaymentStatuses = new Set([
+  "payment_session_created",
+  "payment_pending",
+  "payment_processing",
+]);
 
 async function createReservationWithUniqueReference(input: z.infer<typeof createReservationSchema>) {
   const ticket = getTicket(input.ticketId);
@@ -96,17 +102,22 @@ export async function reservationRoutes(app: FastifyInstance) {
 
   app.get("/api/reservations/:reference", async (request, reply) => {
     const params = z.object({ reference: z.string().trim().min(4) }).parse(request.params);
+
     const reservation = await prisma.reservation.findUnique({
       where: { reference: params.reference },
       include: { payments: true, admissions: true, credentials: true },
     });
 
-    if (!reservation) return fail(reply, "Reserva não encontrada", 404, "reservation_not_found");
+    if (!reservation) {
+      return fail(reply, "Reserva não encontrada", 404, "reservation_not_found");
+    }
+
     return ok(reply, reservation);
   });
 
   app.post("/api/reservations/:reference/start-payment", async (request, reply) => {
     const params = z.object({ reference: z.string().trim().min(4) }).parse(request.params);
+
     const reservation = await prisma.reservation.findUnique({
       where: { reference: params.reference },
       include: {
@@ -114,21 +125,36 @@ export async function reservationRoutes(app: FastifyInstance) {
           orderBy: { createdAt: "desc" },
           take: 1,
         },
+        _count: {
+          select: {
+            payments: true,
+          },
+        },
       },
     });
 
-    if (!reservation) return fail(reply, "Reserva não encontrada", 404, "reservation_not_found");
-    if (reservation.paymentStatus === "payment_confirmed") return fail(reply, "Pagamento já confirmado", 409, "payment_already_confirmed");
+    if (!reservation) {
+      return fail(reply, "Reserva não encontrada", 404, "reservation_not_found");
+    }
 
-    const latestPayment = reservation.payments[0];
+    if (reservation.paymentStatus === "payment_confirmed") {
+      return fail(reply, "Pagamento já confirmado", 409, "payment_already_confirmed");
+    }
+
+    const latestPayment = reservation.payments[0] ?? null;
+    const now = new Date();
+
     if (
-      latestPayment?.checkoutUrl &&
+      latestPayment?.paymentSessionId &&
+      latestPayment.gateway === env.GATEWAY_PROVIDER &&
+      latestPayment.checkoutUrl &&
       latestPayment.expiresAt &&
-      latestPayment.expiresAt > new Date() &&
-      ["payment_session_created", "payment_pending", "payment_processing"].includes(latestPayment.status)
+      latestPayment.expiresAt > now &&
+      reusablePaymentStatuses.has(latestPayment.status)
     ) {
       return ok(reply, {
         paymentSessionId: latestPayment.paymentSessionId,
+        gatewayReference: latestPayment.gatewayReference ?? undefined,
         checkoutUrl: latestPayment.checkoutUrl,
         status: latestPayment.status,
         expiresAt: latestPayment.expiresAt.toISOString(),
@@ -137,6 +163,8 @@ export async function reservationRoutes(app: FastifyInstance) {
     }
 
     const gateway = createGatewayAdapter();
+    const paymentAttempt = reservation._count.payments + 1;
+
     const session = await gateway.createPaymentSession({
       merchantReference: reservation.reference,
       amount: reservation.totalAmount,
@@ -154,8 +182,9 @@ export async function reservationRoutes(app: FastifyInstance) {
         quantity: reservation.quantity,
         source: "the-board-web",
       },
-      returnUrl: `${env.WEB_APP_URL}/confirmacao/${reservation.reference}`,
-      callbackUrl: `${env.API_BASE_URL}/api/webhooks/gateway`,
+      successUrl: `${env.WEB_APP_URL}/confirmacao/${reservation.reference}`,
+      cancelUrl: `${env.WEB_APP_URL}/confirmacao/${reservation.reference}?checkout=cancelled`,
+      idempotencyKey: `the-board:reservation:${reservation.reference}:payment:v${paymentAttempt}`,
     });
 
     await prisma.$transaction([
@@ -163,6 +192,7 @@ export async function reservationRoutes(app: FastifyInstance) {
         data: {
           reservationId: reservation.id,
           paymentSessionId: session.paymentSessionId,
+          gatewayReference: session.gatewayReference,
           gateway: env.GATEWAY_PROVIDER,
           amount: reservation.totalAmount,
           currency: "MZN",
@@ -173,7 +203,10 @@ export async function reservationRoutes(app: FastifyInstance) {
       }),
       prisma.reservation.update({
         where: { id: reservation.id },
-        data: { status: "payment_started", paymentStatus: "payment_session_created" },
+        data: {
+          status: "payment_started",
+          paymentStatus: "payment_session_created",
+        },
       }),
     ]);
 

@@ -11,12 +11,14 @@ export type CreatePaymentSessionInput = {
   description: string;
   customer: GatewayCustomer;
   metadata: Record<string, string | number | boolean>;
-  returnUrl: string;
-  callbackUrl: string;
+  successUrl: string;
+  cancelUrl: string;
+  idempotencyKey: string;
 };
 
 export type PaymentSession = {
   paymentSessionId: string;
+  gatewayReference?: string;
   checkoutUrl: string;
   status: "payment_session_created" | "payment_pending";
   expiresAt: string;
