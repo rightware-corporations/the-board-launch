@@ -32,7 +32,7 @@ export type GatewayPaymentSnapshot = {
   effectiveStatus: string;
   amount: number;
   currency: "MZN";
-  provider: string;
+  provider: string | null;
   confirmedAt: string | null;
   manuallyAcceptedAt: string | null;
   manuallyRejectedAt: string | null;

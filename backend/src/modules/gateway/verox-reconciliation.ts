@@ -106,7 +106,7 @@ function assertSnapshotSemantics(snapshot: GatewayPaymentSnapshot) {
   }
 }
 
-function localPaymentStatus(
+export function localPaymentStatus(
   snapshot: GatewayPaymentSnapshot,
 ): LocalPaymentStatus {
   if (isFinanciallyAuthorized(snapshot)) {
@@ -156,7 +156,7 @@ function localReservationStatus(
   }
 }
 
-function admissionStatusAfterPayment(
+export function admissionStatusAfterPayment(
   currentStatus: LocalAdmissionStatus,
   paymentStatus: LocalPaymentStatus,
 ): LocalAdmissionStatus {
@@ -283,7 +283,7 @@ async function fetchSnapshot(paymentId: string) {
   }
 }
 
-function validateSnapshotAgainstLocalPayment(
+export function validateSnapshotAgainstLocalPayment(
   snapshot: GatewayPaymentSnapshot,
   payment: {
     gatewayReference: string | null;
@@ -298,7 +298,8 @@ function validateSnapshotAgainstLocalPayment(
   },
 ) {
   if (
-    snapshot.provider.toLowerCase() !== PROVIDER ||
+    (snapshot.provider !== null &&
+      snapshot.provider.toLowerCase() !== PROVIDER) ||
     !snapshot.id.startsWith("pay_") ||
     !snapshot.checkoutSessionId.startsWith("cs_") ||
     snapshot.id !== payment.gatewayReference ||

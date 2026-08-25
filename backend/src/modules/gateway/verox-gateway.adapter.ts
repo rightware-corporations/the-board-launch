@@ -118,7 +118,7 @@ function parseVeroxTimestamp(
   return timestamp.toISOString();
 }
 
-function parseVeroxPaymentResponse(
+export function parseVeroxPaymentResponse(
   value: unknown,
 ): GatewayPaymentSnapshot {
   const record = asRecord(value);
@@ -144,7 +144,7 @@ function parseVeroxPaymentResponse(
     ),
     amount: parseAmount(record.amount),
     currency: "MZN",
-    provider: requiredString(record, "provider"),
+    provider: nullableString(record, "provider"),
     confirmedAt: parseVeroxTimestamp(confirmedAt, "confirmed_at"),
     manuallyAcceptedAt: parseVeroxTimestamp(
       manuallyAcceptedAt,
