@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CheckinRouteImport } from './routes/checkin'
 import { Route as ComprarRouteImport } from './routes/comprar'
 import { Route as PatrociniosRouteImport } from './routes/patrocinios'
+import { Route as RecuperarRouteImport } from './routes/recuperar'
 import { Route as AdmissaoIndexRouteImport } from './routes/admissao.index'
 import { Route as AdmissaoObrigadoRouteImport } from './routes/admissao.obrigado'
 import { Route as ConfirmacaoReferenceRouteImport } from './routes/confirmacao.$reference'
@@ -43,6 +44,11 @@ const ComprarRoute = ComprarRouteImport.update({
 const PatrociniosRoute = PatrociniosRouteImport.update({
   id: '/patrocinios',
   path: '/patrocinios',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecuperarRoute = RecuperarRouteImport.update({
+  id: '/recuperar',
+  path: '/recuperar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdmissaoIndexRoute = AdmissaoIndexRouteImport.update({
@@ -77,6 +83,7 @@ export interface FileRoutesByFullPath {
   '/checkin': typeof CheckinRoute
   '/comprar': typeof ComprarRoute
   '/patrocinios': typeof PatrociniosRoute
+  '/recuperar': typeof RecuperarRoute
   '/admissao/obrigado': typeof AdmissaoObrigadoRoute
   '/confirmacao/$reference': typeof ConfirmacaoReferenceRoute
   '/reserva/dados': typeof ReservaDadosRoute
@@ -89,6 +96,7 @@ export interface FileRoutesByTo {
   '/checkin': typeof CheckinRoute
   '/comprar': typeof ComprarRoute
   '/patrocinios': typeof PatrociniosRoute
+  '/recuperar': typeof RecuperarRoute
   '/admissao/obrigado': typeof AdmissaoObrigadoRoute
   '/confirmacao/$reference': typeof ConfirmacaoReferenceRoute
   '/reserva/dados': typeof ReservaDadosRoute
@@ -102,6 +110,7 @@ export interface FileRoutesById {
   '/checkin': typeof CheckinRoute
   '/comprar': typeof ComprarRoute
   '/patrocinios': typeof PatrociniosRoute
+  '/recuperar': typeof RecuperarRoute
   '/admissao/obrigado': typeof AdmissaoObrigadoRoute
   '/confirmacao/$reference': typeof ConfirmacaoReferenceRoute
   '/reserva/dados': typeof ReservaDadosRoute
@@ -116,6 +125,7 @@ export interface FileRouteTypes {
     | '/checkin'
     | '/comprar'
     | '/patrocinios'
+    | '/recuperar'
     | '/admissao/obrigado'
     | '/confirmacao/$reference'
     | '/reserva/dados'
@@ -128,6 +138,7 @@ export interface FileRouteTypes {
     | '/checkin'
     | '/comprar'
     | '/patrocinios'
+    | '/recuperar'
     | '/admissao/obrigado'
     | '/confirmacao/$reference'
     | '/reserva/dados'
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/checkin'
     | '/comprar'
     | '/patrocinios'
+    | '/recuperar'
     | '/admissao/obrigado'
     | '/confirmacao/$reference'
     | '/reserva/dados'
@@ -153,6 +165,7 @@ export interface RootRouteChildren {
   CheckinRoute: typeof CheckinRoute
   ComprarRoute: typeof ComprarRoute
   PatrociniosRoute: typeof PatrociniosRoute
+  RecuperarRoute: typeof RecuperarRoute
   AdmissaoObrigadoRoute: typeof AdmissaoObrigadoRoute
   ConfirmacaoReferenceRoute: typeof ConfirmacaoReferenceRoute
   ReservaDadosRoute: typeof ReservaDadosRoute
@@ -195,6 +208,13 @@ declare module '@tanstack/react-router' {
       path: '/patrocinios'
       fullPath: '/patrocinios'
       preLoaderRoute: typeof PatrociniosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recuperar': {
+      id: '/recuperar'
+      path: '/recuperar'
+      fullPath: '/recuperar'
+      preLoaderRoute: typeof RecuperarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admissao/': {
@@ -241,6 +261,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckinRoute: CheckinRoute,
   ComprarRoute: ComprarRoute,
   PatrociniosRoute: PatrociniosRoute,
+  RecuperarRoute: RecuperarRoute,
   AdmissaoObrigadoRoute: AdmissaoObrigadoRoute,
   ConfirmacaoReferenceRoute: ConfirmacaoReferenceRoute,
   ReservaDadosRoute: ReservaDadosRoute,

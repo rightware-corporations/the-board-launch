@@ -154,6 +154,9 @@ function Landing() {
             <a href="#bilhetes" className="px-8 py-4 bg-gradient-gold text-primary-foreground font-medium tracking-widest text-xs uppercase shadow-gold hover:opacity-90 transition">
               Garantir Lugar
             </a>
+            <Link to="/recuperar" className="px-8 py-4 border border-gold/60 text-gold font-medium tracking-widest text-xs uppercase hover:bg-gold/10 transition">
+              Consultar minha reserva
+            </Link>
             <Link to="/patrocinios" className="px-8 py-4 border border-gold/60 text-gold font-medium tracking-widest text-xs uppercase hover:bg-gold/10 transition">
               Tornar-se Parceiro
             </Link>

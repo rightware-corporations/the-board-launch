@@ -66,7 +66,8 @@ type Stage =
   | "payment_confirmed"
   | "payment_failed"
   | "payment_cancelled"
-  | "payment_rejected";
+  | "payment_rejected"
+  | "payment_expired";
 
 function Confirmacao() {
   const { reference } = Route.useParams();
@@ -79,6 +80,9 @@ function Confirmacao() {
 
   const [error, setError] =
     useState<string | null>(null);
+
+  const [printMode, setPrintMode] =
+    useState<"reservation" | "payment">("reservation");
 
   async function loadOrder() {
     try {
@@ -149,7 +153,8 @@ function Confirmacao() {
       paymentStatus === "payment_confirmed" ||
       paymentStatus === "payment_failed" ||
       paymentStatus === "payment_cancelled" ||
-      paymentStatus === "payment_rejected"
+      paymentStatus === "payment_rejected" ||
+      paymentStatus === "payment_expired"
     ) {
       return;
     }
@@ -199,6 +204,13 @@ function Confirmacao() {
           </button>
 
           <Link
+            to="/recuperar"
+            className="inline-block mr-3 px-6 py-3 border border-gold text-gold text-xs tracking-widest uppercase"
+          >
+            Consultar minha reserva
+          </Link>
+
+          <Link
             to="/"
             className="inline-block px-6 py-3 border border-border/60 text-muted-foreground text-xs tracking-widest uppercase"
           >
@@ -244,6 +256,11 @@ function Confirmacao() {
 
   const content =
     stageCopy(stage);
+
+  function printProof(mode: "reservation" | "payment") {
+    setPrintMode(mode);
+    window.setTimeout(() => window.print(), 0);
+  }
 
   return (
     <>
@@ -296,18 +313,19 @@ function Confirmacao() {
 
             <h1 className="font-display text-4xl md:text-5xl">
               {stage === "payment_confirmed"
-                ? "Comprovativo da Reserva"
+                ? "Estado da Reserva"
                 : "Estado da Reserva"}
             </h1>
 
             <p className="mt-4 text-muted-foreground max-w-xl mx-auto">
-              {stage === "payment_confirmed"
-                ? "Guarde este comprovativo e a sua referência THE BOARD."
-                : "Acompanhe o estado real do pagamento associado à sua reserva."}
+              Acompanhe a sua reserva, o estado financeiro e a admissão a partir dos dados oficiais do THE BOARD.
             </p>
           </div>
 
-          <Journey stage={stage} />
+          <Journey
+            stage={stage}
+            admissionStatus={admissionStatus}
+          />
 
           <div className="text-center mt-12 mb-10 border border-gold/40 bg-gradient-to-b from-card to-background p-8 md:p-10 shadow-gold">
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-full border border-gold mb-6">
@@ -422,54 +440,76 @@ function Confirmacao() {
             </section>
           </div>
 
+          <div className="border border-gold/40 bg-gold/5 p-5 mb-8 text-xs text-muted-foreground leading-relaxed">
+            <p className="text-[10px] tracking-[0.3em] uppercase text-gold mb-3">
+              Comprovativo de reserva
+            </p>
+
+            <p>
+              Esta página comprova o registo da sua reserva no THE BOARD.
+              O pagamento e a admissão são etapas independentes.
+            </p>
+
+            <p className="mt-3">
+              Este documento comprova apenas o registo da reserva. Não
+              constitui comprovativo de pagamento nem credencial de entrada.
+            </p>
+          </div>
+
+          <AdmissionJourneyPanel
+            paymentConfirmed={stage === "payment_confirmed"}
+            admissionStatus={admissionStatus}
+          />
+
           {stage === "payment_confirmed" ? (
-            <div className="border border-gold/40 bg-gold/5 p-5 mb-8 text-xs text-muted-foreground leading-relaxed">
+            <div className="border border-gold/40 bg-background/60 p-5 mb-8 text-xs text-muted-foreground leading-relaxed">
               <p className="text-[10px] tracking-[0.3em] uppercase text-gold mb-3">
-                Comprovativo
+                Comprovativo de pagamento
               </p>
 
               <p>
-                O pagamento associado a esta reserva foi
-                confirmado pelo sistema THE BOARD.
+                O backend confirmou o pagamento associado a esta reserva.
+                Pode guardar o comprovativo de pagamento separadamente.
               </p>
 
               <p className="mt-3">
-                Guarde esta referência e este comprovativo.
-                A confirmação final de participação será
-                comunicada após a validação executiva.
-              </p>
-
-              <p className="mt-3">
-                No dia do evento, a organização poderá
-                validar a referência diretamente no sistema.
+                A entrada no evento continua sujeita à conclusão e aprovação
+                da etapa de Admissão Executiva.
               </p>
             </div>
-          ) : (
-            <div className="border border-border/40 bg-background/60 p-5 mb-8 text-xs text-muted-foreground leading-relaxed">
-              <p className="text-[10px] tracking-[0.3em] uppercase text-gold mb-3">
-                Próxima etapa
-              </p>
+          ) : null}
 
-              O sistema continuará a consultar o estado real
-              da reserva. A admissão só será liberada depois
-              da confirmação do pagamento pelo backend.
-            </div>
-          )}
+          <div className="mb-10 grid sm:grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => printProof("reservation")}
+              className="px-8 py-4 border border-gold text-gold text-[10px] tracking-widest uppercase hover:bg-gold/10 transition"
+            >
+              Guardar comprovativo de reserva
+            </button>
 
-          {stage === "payment_confirmed" ? (
-            <div className="mb-10 grid sm:grid-cols-2 gap-3">
+            {stage === "payment_confirmed" ? (
               <button
                 type="button"
-                onClick={() => window.print()}
-                className="px-8 py-4 border border-gold text-gold text-[10px] tracking-widest uppercase hover:bg-gold/10 transition"
+                onClick={() => printProof("payment")}
+                className="px-8 py-4 bg-gradient-gold text-primary-foreground text-[10px] tracking-widest uppercase shadow-gold hover:opacity-90 transition"
               >
-                Guardar comprovativo em PDF
+                Guardar comprovativo de pagamento
               </button>
+            ) : (
+              <div className="px-8 py-4 border border-border/40 text-muted-foreground/70 text-[10px] tracking-widest uppercase text-center">
+                Comprovativo de pagamento indisponível
+              </div>
+            )}
+          </div>
 
+          {stage === "payment_confirmed" &&
+          admissionStatus === "admission_available" ? (
+            <div className="mb-10 text-center">
               <Link
                 to="/admissao"
                 search={{ reference }}
-                className="px-8 py-4 bg-gradient-gold text-primary-foreground text-[10px] tracking-widest uppercase shadow-gold hover:opacity-90 transition text-center"
+                className="inline-block px-8 py-4 bg-gradient-gold text-primary-foreground text-[10px] tracking-widest uppercase shadow-gold hover:opacity-90 transition"
               >
                 Continuar para admissão
               </Link>
@@ -491,6 +531,13 @@ function Confirmacao() {
             ) : null}
 
             <Link
+              to="/recuperar"
+              className="px-5 py-3 border border-gold/40 text-gold hover:bg-gold/10 transition text-center"
+            >
+              Consultar outra reserva
+            </Link>
+
+            <Link
               to="/"
               className="px-5 py-3 border border-border/60 text-muted-foreground hover:text-gold hover:border-gold/40 transition text-center"
             >
@@ -503,8 +550,38 @@ function Confirmacao() {
       {/* =====================================================
           PREMIUM A4 PRINT / PDF VERSION
           ===================================================== */}
+      <PrintableReservationProof
+        mode={printMode}
+        reference={reservationReference}
+        ticketName={ticketName}
+        quantity={quantity}
+        total={total}
+        currency={currency}
+        buyerName={buyerName}
+        buyerEmail={buyerEmail}
+        buyerPhone={buyerPhone}
+        createdAt={createdAt}
+        paymentStatus={paymentStatus}
+        paymentProofDate={readPaymentProofDate(order)}
+        admissionStatus={admissionStatus}
+      />
+
+      {stage === "payment_confirmed" ? (
+        <PrintablePaymentProof
+          mode={printMode}
+          reference={reservationReference}
+          ticketName={ticketName}
+          total={total}
+          currency={currency}
+          buyerName={buyerName}
+          createdAt={createdAt}
+          admissionStatus={admissionStatus}
+          paymentProofDate={readPaymentProofDate(order)}
+        />
+      ) : null}
+
       <div
-        className="hidden print:block"
+        className="hidden print:hidden"
         style={{
           width: "210mm",
           height: "297mm",
@@ -1050,6 +1127,276 @@ function Confirmacao() {
   );
 }
 
+function AdmissionJourneyPanel({
+  paymentConfirmed,
+  admissionStatus,
+}: {
+  paymentConfirmed: boolean;
+  admissionStatus: string;
+}) {
+  let label = "Bloqueada";
+  let title = "Admissão ainda não disponível";
+  let body =
+    "A admissão será liberada depois de o backend confirmar o pagamento.";
+
+  if (paymentConfirmed && admissionStatus === "admission_available") {
+    label = "Disponível";
+    title = "Pode continuar para admissão";
+    body =
+      "O pagamento foi autorizado pelo backend. A candidatura permanece sujeita a análise executiva.";
+  } else if (
+    admissionStatus === "admission_under_review" ||
+    admissionStatus === "admission_submitted"
+  ) {
+    label = "Em análise";
+    title = "Candidatura recebida e em análise";
+    body =
+      "A sua candidatura foi recebida e encontra-se em análise. Não precisa manter esta página aberta.";
+  } else if (admissionStatus === "admission_approved") {
+    label = "Aprovada";
+    title = "Admissão aprovada";
+    body =
+      "A sua admissão foi aprovada. A organização continuará o contacto operacional pelo canal previsto.";
+  }
+
+  return (
+    <section className="border border-border/40 bg-card/35 p-6 md:p-8 mb-8">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="text-[10px] tracking-[0.3em] uppercase text-gold mb-3">
+            Admissão
+          </p>
+          <h2 className="font-display text-2xl">{title}</h2>
+        </div>
+        <span className="text-[10px] tracking-[0.2em] uppercase text-gold border border-gold/40 px-3 py-2">
+          {label}
+        </span>
+      </div>
+      <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
+        {body}
+      </p>
+    </section>
+  );
+}
+
+type PrintableProofProps = {
+  mode: "reservation" | "payment";
+  reference: string;
+  ticketName: string;
+  quantity?: number;
+  total: number;
+  currency: string;
+  buyerName: string;
+  buyerEmail?: string;
+  buyerPhone?: string;
+  createdAt: string;
+  paymentStatus: string;
+  admissionStatus: string;
+  paymentProofDate?: string | null;
+};
+
+function PrintableReservationProof(props: PrintableProofProps) {
+  if (props.mode !== "reservation") return null;
+
+  return (
+    <div className="hidden print:block" style={printPageStyle}>
+      <PrintableHeader
+        eyebrow="Documento de reserva"
+        title="COMPROVATIVO DE RESERVA"
+        reference={props.reference}
+      />
+
+      <div style={printGridStyle}>
+        <PrintPanel title="Reserva">
+          <PrintRow label="Referência" value={props.reference} gold />
+          <PrintRow label="Acesso" value={props.ticketName} />
+          <PrintRow label="Quantidade" value={String(props.quantity ?? 1)} />
+          <PrintRow
+            label="Valor da reserva"
+            value={formatMoney(props.total, props.currency)}
+            gold
+          />
+          <PrintRow label="Criada em" value={props.createdAt || "—"} />
+          <PrintRow label="Estado da reserva" value="Registada" />
+          <PrintRow
+            label="Estado do pagamento"
+            value={paymentStatusLabel(props.paymentStatus)}
+          />
+        </PrintPanel>
+
+        <PrintPanel title="Participante">
+          <PrintRow label="Nome" value={props.buyerName || "—"} />
+          <PrintRow label="Email" value={props.buyerEmail || "—"} />
+          <PrintRow label="Telefone" value={props.buyerPhone || "—"} />
+        </PrintPanel>
+      </div>
+
+      <PrintableNotice>
+        <strong>Este documento comprova apenas o registo da reserva.</strong>
+        <br />
+        Não constitui comprovativo de pagamento nem credencial de entrada.
+      </PrintableNotice>
+
+      <PrintableFooter reference={props.reference} />
+    </div>
+  );
+}
+
+function PrintablePaymentProof(props: PrintableProofProps) {
+  if (props.mode !== "payment") return null;
+
+  return (
+    <div className="hidden print:block" style={printPageStyle}>
+      <PrintableHeader
+        eyebrow="Documento financeiro"
+        title="COMPROVATIVO DE PAGAMENTO"
+        reference={props.reference}
+      />
+
+      <div style={printGridStyle}>
+        <PrintPanel title="Pagamento">
+          <PrintRow label="Referência" value={props.reference} gold />
+          <PrintRow label="Acesso" value={props.ticketName} />
+          <PrintRow
+            label="Valor pago"
+            value={formatMoney(props.total, props.currency)}
+            gold
+          />
+          <PrintRow label="Estado financeiro" value="Confirmado" gold />
+          <PrintRow label="Data de pagamento" value={readCreatedAtValue(props.paymentProofDate) || "—"} />
+        </PrintPanel>
+
+        <PrintPanel title="Participante">
+          <PrintRow label="Nome" value={props.buyerName || "—"} />
+          <PrintRow label="Admissão" value={admissionStatusLabel(props.admissionStatus)} />
+        </PrintPanel>
+      </div>
+
+      <PrintableNotice>
+        <strong>Este documento comprova o pagamento associado à reserva.</strong>
+        <br />
+        Não constitui aprovação de admissão, credencial de entrada ou decisão
+        final de acesso ao evento.
+      </PrintableNotice>
+
+      <PrintableFooter reference={props.reference} />
+    </div>
+  );
+}
+
+function PrintableHeader({
+  eyebrow,
+  title,
+  reference,
+}: {
+  eyebrow: string;
+  title: string;
+  reference: string;
+}) {
+  return (
+    <header style={{ borderBottom: "1px solid #b7891e", paddingBottom: "14mm" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: "12mm" }}>
+        <div>
+          <div style={{ fontSize: "22pt", letterSpacing: "0.12em", color: "#d6aa37" }}>
+            THE BOARD
+          </div>
+          <div style={{ marginTop: "3mm", fontSize: "7pt", letterSpacing: "0.35em", color: "#b9b3aa" }}>
+            BIG PLAYERS FORUM 2026
+          </div>
+        </div>
+        <div style={{ textAlign: "right", fontSize: "7pt", color: "#b9b3aa" }}>
+          <div style={{ color: "#d6aa37", letterSpacing: "0.25em", textTransform: "uppercase" }}>
+            {eyebrow}
+          </div>
+          <div style={{ marginTop: "3mm", color: "#ffffff", fontSize: "9pt" }}>
+            {reference}
+          </div>
+        </div>
+      </div>
+      <div style={{ textAlign: "center", marginTop: "18mm" }}>
+        <div style={{ fontSize: "7pt", letterSpacing: "0.35em", color: "#d6aa37" }}>
+          THE BOARD · MAPUTO 2026
+        </div>
+        <h1 style={{ margin: "5mm 0 0", fontSize: "25pt", fontWeight: 400 }}>
+          {title}
+        </h1>
+      </div>
+    </header>
+  );
+}
+
+function PrintableNotice({ children }: { children: React.ReactNode }) {
+  return (
+    <section style={{ marginTop: "18mm", border: "1px solid rgba(207,160,42,0.55)", padding: "8mm", color: "#c4beb4", fontSize: "9pt", lineHeight: 1.6 }}>
+      <div style={{ color: "#d6aa37", fontSize: "7pt", letterSpacing: "0.3em", textTransform: "uppercase", marginBottom: "3mm" }}>
+        Informação importante
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function PrintableFooter({ reference }: { reference: string }) {
+  return (
+    <footer style={{ marginTop: "auto", paddingTop: "12mm", borderTop: "1px solid rgba(207,160,42,0.3)", color: "#8f8980", fontSize: "7pt", display: "flex", justifyContent: "space-between", gap: "10mm" }}>
+      <span>THE BOARD · Big Players Forum 2026</span>
+      <span>Referência: {reference}</span>
+    </footer>
+  );
+}
+
+function readPaymentProofDate(order: Order) {
+  const data = asRecord(order);
+  const value = data.paymentProofDate;
+  return typeof value === "string" ? value : null;
+}
+
+function readCreatedAtValue(value?: string | null) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat("pt-PT", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
+
+function admissionStatusLabel(status: string) {
+  switch (status) {
+    case "admission_available":
+      return "Disponível";
+    case "admission_under_review":
+      return "Em análise";
+    case "admission_approved":
+      return "Aprovada";
+    case "credential_issued":
+      return "Credencial emitida";
+    default:
+      return "Pendente";
+  }
+}
+
+const printPageStyle: React.CSSProperties = {
+  boxSizing: "border-box",
+  width: "210mm",
+  minHeight: "297mm",
+  padding: "18mm 17mm 15mm",
+  background: "linear-gradient(145deg, #050504 0%, #0d0b08 50%, #050504 100%)",
+  color: "#f3efe7",
+  fontFamily: '"Times New Roman", Georgia, serif',
+  flexDirection: "column",
+};
+
+const printGridStyle: React.CSSProperties = {
+  display: "grid",
+  gridTemplateColumns: "1fr 1fr",
+  gap: "7mm",
+  marginTop: "16mm",
+};
+
 function PrintPanel({
   title,
   children,
@@ -1460,8 +1807,10 @@ function getStage(
       return "payment_failed";
 
     case "payment_cancelled":
-    case "payment_expired":
       return "payment_cancelled";
+
+    case "payment_expired":
+      return "payment_expired";
 
     case "payment_rejected":
       return "payment_rejected";
@@ -1543,7 +1892,7 @@ function stageCopy(
           "Aguardando confirmação",
 
         body:
-          "O pagamento ainda não foi confirmado pelo backend.",
+          "Pagamento em validação. Pode fechar esta página e regressar mais tarde.",
       };
 
     case "payment_processing":
@@ -1555,7 +1904,7 @@ function stageCopy(
           "Pagamento em processamento",
 
         body:
-          "O backend recebeu o processo de pagamento e aguarda a confirmação definitiva.",
+          "Pagamento em validação. Pode fechar esta página e regressar mais tarde.",
       };
 
     case "payment_confirmed":
@@ -1591,7 +1940,14 @@ function stageCopy(
           "Pagamento cancelado",
 
         body:
-          "O processo de pagamento foi cancelado ou expirou.",
+          "O processo de pagamento foi cancelado.",
+      };
+
+    case "payment_expired":
+      return {
+        eyebrow: "Pagamento",
+        title: "Pagamento expirado",
+        body: "O prazo do pagamento terminou sem confirmação financeira.",
       };
 
     case "payment_rejected":
@@ -1616,8 +1972,10 @@ type StepStatus =
 
 function Journey({
   stage,
+  admissionStatus,
 }: {
   stage: Stage;
+  admissionStatus: string;
 }) {
   const paymentDone =
     stage ===
@@ -1625,9 +1983,14 @@ function Journey({
 
   const paymentProblem =
     stage === "payment_failed" ||
-    stage ===
-      "payment_cancelled" ||
-    stage === "payment_rejected";
+    stage === "payment_cancelled" ||
+    stage === "payment_rejected" ||
+    stage === "payment_expired";
+
+  const admissionApproved = admissionStatus === "admission_approved";
+  const admissionWaiting =
+    admissionStatus === "admission_under_review" ||
+    admissionStatus === "admission_submitted";
 
   const steps: {
     label: string;
@@ -1656,19 +2019,25 @@ function Journey({
     {
       label: "Admissão",
 
-      state: paymentDone
-        ? "active"
-        : "locked",
+      state: !paymentDone
+        ? "locked"
+        : admissionApproved
+          ? "done"
+          : "active",
 
-      hint: paymentDone
-        ? "disponível"
-        : "bloqueada",
+      hint: !paymentDone
+        ? "bloqueada"
+        : admissionApproved
+          ? "aprovada"
+          : admissionWaiting
+            ? "em análise"
+            : "disponível",
     },
 
     {
       label: "Credencial",
-      state: "future",
-      hint: "futura",
+      state: admissionApproved ? "active" : "future",
+      hint: admissionApproved ? "próxima" : "futura",
     },
   ];
 

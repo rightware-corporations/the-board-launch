@@ -24,6 +24,18 @@ const reusablePaymentStatuses = new Set([
   "payment_processing",
 ]);
 
+const recoverySchema = z.object({
+  reference: z.string().trim().min(4).max(40),
+  phone: z.string().trim().min(6).max(30),
+});
+
+const recoveryFailureMessage =
+  "Não foi possível localizar uma reserva com os dados informados.";
+
+export function normalizePhone(value: string) {
+  return value.trim().replace(/\D/g, "");
+}
+
 async function createReservationWithUniqueReference(input: z.infer<typeof createReservationSchema>) {
   const ticket = getTicket(input.ticketId);
 
@@ -105,7 +117,30 @@ export async function reservationRoutes(app: FastifyInstance) {
 
     const reservation = await prisma.reservation.findUnique({
       where: { reference: params.reference },
-      include: { payments: true, admissions: true, credentials: true },
+      include: {
+        payments: {
+          orderBy: { createdAt: "desc" },
+          select: {
+            status: true,
+            paidAt: true,
+            createdAt: true,
+          },
+        },
+        admissions: {
+          orderBy: { submittedAt: "desc" },
+          take: 1,
+          select: {
+            status: true,
+            submittedAt: true,
+          },
+        },
+        credentials: {
+          select: {
+            status: true,
+            createdAt: true,
+          },
+        },
+      },
     });
 
     if (!reservation) {
@@ -114,6 +149,48 @@ export async function reservationRoutes(app: FastifyInstance) {
 
     return ok(reply, reservation);
   });
+
+  app.post(
+    "/api/reservations/recover",
+    {
+      config: {
+        rateLimit: {
+          max: 10,
+          timeWindow: "1 minute",
+        },
+      },
+    },
+    async (request, reply) => {
+      const parsed = recoverySchema.safeParse(request.body);
+
+      if (!parsed.success) {
+        return fail(reply, recoveryFailureMessage, 400, "recovery_failed");
+      }
+
+      const normalizedPhone = normalizePhone(parsed.data.phone);
+
+      if (normalizedPhone.length < 6) {
+        return fail(reply, recoveryFailureMessage, 400, "recovery_failed");
+      }
+
+      const reservation = await prisma.reservation.findUnique({
+        where: { reference: parsed.data.reference },
+        select: {
+          reference: true,
+          buyerPhone: true,
+        },
+      });
+
+      if (
+        !reservation ||
+        normalizePhone(reservation.buyerPhone) !== normalizedPhone
+      ) {
+        return fail(reply, recoveryFailureMessage, 404, "recovery_failed");
+      }
+
+      return ok(reply, { reference: reservation.reference });
+    },
+  );
 
   app.post("/api/reservations/:reference/start-payment", async (request, reply) => {
     const params = z.object({ reference: z.string().trim().min(4) }).parse(request.params);

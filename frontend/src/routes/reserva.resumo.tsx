@@ -75,6 +75,15 @@ function ReservaResumo() {
         },
       });
 
+      try {
+        window.localStorage.setItem(
+          "lastReservationReference",
+          reservation.reference,
+        );
+      } catch {
+        // localStorage is convenience only and must not block the journey.
+      }
+
       const payment = await beginPayment({
         data: {
           reference: reservation.reference,
@@ -353,13 +362,22 @@ function RecoveryState() {
           Selecione um acesso antes de continuar.
         </p>
 
-        <Link
-          to="/"
-          hash="bilhetes"
-          className="inline-block px-6 py-3 border border-gold text-gold text-xs tracking-widest uppercase hover:bg-gold/10 transition"
-        >
-          Escolher acesso
-        </Link>
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <Link
+            to="/recuperar"
+            className="inline-block px-6 py-3 bg-gradient-gold text-primary-foreground text-xs tracking-widest uppercase shadow-gold hover:opacity-90 transition"
+          >
+            Consultar minha reserva
+          </Link>
+
+          <Link
+            to="/"
+            hash="bilhetes"
+            className="inline-block px-6 py-3 border border-gold text-gold text-xs tracking-widest uppercase hover:bg-gold/10 transition"
+          >
+            Escolher acesso
+          </Link>
+        </div>
       </div>
     </div>
   );

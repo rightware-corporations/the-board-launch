@@ -59,6 +59,11 @@ const startPaymentSchema = z.object({
     .max(40),
 });
 
+const recoverySchema = z.object({
+  reference: z.string().trim().min(4).max(40),
+  phone: z.string().trim().min(6).max(30),
+});
+
 type ApiEnvelope<T> =
   | {
       ok: true;
@@ -106,9 +111,19 @@ type BackendReservation = {
   createdAt: string | Date;
   updatedAt?: string | Date;
 
-  payments?: unknown[];
-  admissions?: unknown[];
-  credentials?: unknown[];
+  payments?: Array<{
+    status: string;
+    paidAt?: string | Date | null;
+    createdAt: string | Date;
+  }>;
+  admissions?: Array<{
+    status: string;
+    submittedAt: string | Date;
+  }>;
+  credentials?: Array<{
+    status: string;
+    createdAt: string | Date;
+  }>;
 };
 
 function apiBaseUrl() {
@@ -268,6 +283,32 @@ export const startPayment =
  * as top-level properties so the UI always uses
  * the real current backend state.
  */
+export const recoverReservation =
+  createServerFn({
+    method: "POST",
+  })
+    .inputValidator(
+      (input: unknown) => recoverySchema.parse(input),
+    )
+    .handler(async ({ data }) => {
+      const response = await fetch(
+        `${apiBaseUrl()}/api/reservations/recover`,
+        {
+          method: "POST",
+          headers: {
+            accept: "application/json",
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({
+            reference: data.reference,
+            phone: data.phone,
+          }),
+        },
+      );
+
+      return readApi<{ reference: string }>(response);
+    });
+
 export const getOrder =
   createServerFn({
     method: "GET",
@@ -297,6 +338,10 @@ export const getOrder =
         await readApi<BackendReservation>(
           response,
         );
+
+      const confirmedPayment = reservation.payments?.find(
+        (payment) => payment.status === "payment_confirmed",
+      );
 
       return {
         reference:
@@ -338,6 +383,11 @@ export const getOrder =
 
         admissionStatus:
           reservation.admissionStatus,
+
+        paymentProofDate:
+          confirmedPayment?.paidAt
+            ? new Date(confirmedPayment.paidAt).toISOString()
+            : null,
 
         createdAt:
           new Date(

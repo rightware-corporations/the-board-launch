@@ -267,7 +267,8 @@ function AdmissaoPage() {
       });
 
       await navigate({
-        to: "/admissao/obrigado",
+        to: "/confirmacao/$reference",
+        params: { reference },
       });
     } catch (error) {
       setSubmitError(
@@ -318,6 +319,7 @@ function AdmissaoPage() {
       <AlreadySubmitted
         reference={reference}
         admissionReference={access.existingAdmission?.reference}
+        admissionStatus={access.admissionStatus}
       />
     );
   }
@@ -819,10 +821,13 @@ function AccessError({
 function AlreadySubmitted({
   reference,
   admissionReference,
+  admissionStatus,
 }: {
   reference: string;
   admissionReference?: string;
+  admissionStatus: string;
 }) {
+  const approved = admissionStatus === "admission_approved";
   return (
     <div className="min-h-screen bg-background text-foreground flex items-center justify-center px-6">
       <div className="max-w-xl text-center">
@@ -831,12 +836,14 @@ function AlreadySubmitted({
         </p>
 
         <h1 className="font-display text-3xl md:text-5xl mt-6">
-          Candidatura já submetida
+          {approved ? "Admissão aprovada" : "Candidatura recebida"}
         </h1>
 
         <p className="mt-6 text-sm text-muted-foreground leading-relaxed">
-          Esta reserva já possui uma candidatura de admissão
-          associada e encontra-se no processo de análise.
+          {approved
+            ? "A sua admissão foi aprovada. A organização continuará o contacto operacional pelo canal previsto."
+            : "A sua candidatura foi recebida e encontra-se em análise. Pode fechar esta página; não precisa mantê-la aberta."
+          }
         </p>
 
         {admissionReference && (
