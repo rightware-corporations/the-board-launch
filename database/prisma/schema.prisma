@@ -19,6 +19,7 @@ enum ReservationStatus {
   payment_confirmed
   payment_failed
   payment_cancelled
+  payment_rejected
   expired
 }
 
@@ -29,6 +30,7 @@ enum PaymentStatus {
   payment_confirmed
   payment_failed
   payment_cancelled
+  payment_rejected
   payment_expired
 }
 
@@ -104,14 +106,16 @@ model Reservation {
 }
 
 model Payment {
-  id                String        @id @default(cuid())
-  reservationId     String
-  paymentSessionId  String?       @unique
-  gateway           String        @default("pending")
-  gatewayReference  String?
-  amount            Int
-  currency          String        @default("MZN")
-  status            PaymentStatus @default(payment_session_created)
+  id                      String        @id @default(cuid())
+  reservationId           String
+  paymentSessionId       String?       @unique
+  gateway                String        @default("pending")
+  gatewayReference       String?
+  providerStatus         String?
+  providerEffectiveStatus String?
+  amount                 Int
+  currency                String        @default("MZN")
+  status                  PaymentStatus @default(payment_session_created)
   method            String?
   checkoutUrl       String?
   expiresAt         DateTime?

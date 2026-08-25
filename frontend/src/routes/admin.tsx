@@ -110,6 +110,7 @@ type ReservationStatus =
   | "payment_confirmed"
   | "payment_failed"
   | "payment_cancelled"
+  | "payment_rejected"
   | "expired";
 
 type PaymentStatus =
@@ -119,6 +120,7 @@ type PaymentStatus =
   | "payment_confirmed"
   | "payment_failed"
   | "payment_cancelled"
+  | "payment_rejected"
   | "payment_expired";
 
 type AdmissionStatus =
@@ -1059,7 +1061,9 @@ function AdminPage() {
                           "payment_confirmed"
                             ? "good"
                             : item.paymentStatus ===
-                                "payment_failed"
+                                  "payment_failed" ||
+                                item.paymentStatus ===
+                                  "payment_rejected"
                               ? "bad"
                               : "warn"
                         }
@@ -1130,7 +1134,9 @@ function AdminPage() {
                                 item.status ===
                                   "payment_cancelled" ||
                                 item.status ===
-                                  "payment_expired"
+                                  "payment_expired" ||
+                                item.status ===
+                                  "payment_rejected"
                               ? "bad"
                               : "warn"
                         }
@@ -1625,6 +1631,7 @@ function statusLabel(status: string) {
     payment_confirmed: "Pagamento confirmado",
     payment_failed: "Pagamento falhado",
     payment_cancelled: "Pagamento cancelado",
+    payment_rejected: "Pagamento rejeitado",
     payment_expired: "Pagamento expirado",
 
     admission_locked: "Admissão bloqueada",

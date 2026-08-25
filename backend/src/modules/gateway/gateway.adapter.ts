@@ -24,14 +24,23 @@ export type PaymentSession = {
   expiresAt: string;
 };
 
+export type GatewayPaymentSnapshot = {
+  id: string;
+  checkoutSessionId: string;
+  externalReference: string;
+  status: string;
+  effectiveStatus: string;
+  amount: number;
+  currency: "MZN";
+  provider: string;
+  confirmedAt: string | null;
+  manuallyAcceptedAt: string | null;
+  manuallyRejectedAt: string | null;
+  manualDecisionReason: string | null;
+  customerEvidence: unknown;
+};
+
 export interface GatewayAdapter {
   createPaymentSession(input: CreatePaymentSessionInput): Promise<PaymentSession>;
-  getPaymentStatus(paymentSessionId: string): Promise<{
-    paymentSessionId: string;
-    merchantReference: string;
-    status: "pending" | "processing" | "confirmed" | "failed" | "cancelled" | "expired";
-    amount: number;
-    currency: "MZN";
-    paidAt: string | null;
-  }>;
+  getPaymentStatus(paymentId: string): Promise<GatewayPaymentSnapshot>;
 }

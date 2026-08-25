@@ -23,11 +23,12 @@ export type Permission = (typeof permissions)[number] | "*";
 
 export const reservationTransitions = {
   reservation_created: ["payment_started", "expired"],
-  payment_started: ["payment_pending", "payment_confirmed", "payment_failed", "payment_cancelled"],
-  payment_pending: ["payment_confirmed", "payment_failed", "payment_cancelled", "expired"],
+  payment_started: ["payment_pending", "payment_confirmed", "payment_failed", "payment_cancelled", "payment_rejected"],
+  payment_pending: ["payment_confirmed", "payment_failed", "payment_cancelled", "payment_rejected", "expired"],
   payment_confirmed: [],
   payment_failed: ["payment_started"],
   payment_cancelled: ["payment_started"],
+  payment_rejected: ["payment_started"],
   expired: [],
 } as const;
 

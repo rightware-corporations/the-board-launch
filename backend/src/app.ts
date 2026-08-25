@@ -1,7 +1,8 @@
 import cors from "@fastify/cors";
+import { Readable } from "node:stream";
 import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
-import Fastify from "fastify";
+import Fastify, { type FastifyRequest } from "fastify";
 import { ZodError } from "zod";
 import { env } from "./config/env.js";
 import { adminRoutes } from "./modules/admin/admin.routes.js";
@@ -12,7 +13,12 @@ import { checkinRoutes } from "./modules/checkin/checkin.routes.js";
 import { reservationRoutes } from "./modules/reservations/reservation.routes.js";
 import { sponsorRoutes } from "./modules/sponsors/sponsor.routes.js";
 import { gatewayWebhookRoutes } from "./modules/webhooks/gateway-webhook.routes.js";
+import { veroxWebhookRoutes } from "./modules/webhooks/verox-webhook.routes.js";
 import { fail } from "./shared/http.js";
+
+type RawBodyRequest = FastifyRequest & {
+  rawBody?: string;
+};
 
 type ErrorWithStatus = {
   statusCode?: number;
@@ -81,6 +87,23 @@ function getHttpStatus(error: unknown) {
 export async function buildApp() {
   const app = Fastify({
     logger: true,
+  });
+
+  app.addHook("preParsing", async (request, _reply, payload) => {
+    if (request.url.split("?", 1)[0] !== "/api/webhooks/verox") {
+      return payload;
+    }
+
+    const chunks: Buffer[] = [];
+
+    for await (const chunk of payload) {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    }
+
+    const rawBody = Buffer.concat(chunks);
+    (request as RawBodyRequest).rawBody = rawBody.toString("utf8");
+
+    return Readable.from([rawBody]);
   });
 
   app.setErrorHandler(
@@ -225,6 +248,10 @@ export async function buildApp() {
 
   await app.register(
     gatewayWebhookRoutes,
+  );
+
+  await app.register(
+    veroxWebhookRoutes,
   );
 
   return app;

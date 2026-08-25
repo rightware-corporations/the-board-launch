@@ -65,7 +65,8 @@ type Stage =
   | "payment_processing"
   | "payment_confirmed"
   | "payment_failed"
-  | "payment_cancelled";
+  | "payment_cancelled"
+  | "payment_rejected";
 
 function Confirmacao() {
   const { reference } = Route.useParams();
@@ -147,7 +148,8 @@ function Confirmacao() {
     if (
       paymentStatus === "payment_confirmed" ||
       paymentStatus === "payment_failed" ||
-      paymentStatus === "payment_cancelled"
+      paymentStatus === "payment_cancelled" ||
+      paymentStatus === "payment_rejected"
     ) {
       return;
     }
@@ -317,7 +319,8 @@ function Confirmacao() {
                   ✓
                 </span>
               ) : stage === "payment_failed" ||
-                stage === "payment_cancelled" ? (
+                stage === "payment_cancelled" ||
+                stage === "payment_rejected" ? (
                 <span
                   className="text-destructive font-display text-2xl"
                   aria-hidden="true"
@@ -1460,6 +1463,9 @@ function getStage(
     case "payment_expired":
       return "payment_cancelled";
 
+    case "payment_rejected":
+      return "payment_rejected";
+
     case "payment_started":
     case "payment_session_created":
     case "payment_pending":
@@ -1497,6 +1503,9 @@ function paymentStatusLabel(
 
     payment_cancelled:
       "Pagamento cancelado",
+
+    payment_rejected:
+      "Pagamento rejeitado",
 
     payment_expired:
       "Pagamento expirado",
@@ -1584,6 +1593,18 @@ function stageCopy(
         body:
           "O processo de pagamento foi cancelado ou expirou.",
       };
+
+    case "payment_rejected":
+      return {
+        eyebrow:
+          "Pagamento",
+
+        title:
+          "Pagamento rejeitado",
+
+        body:
+          "O pagamento foi rejeitado pelo processo de validação. A admissão permanece bloqueada.",
+      };
   }
 }
 
@@ -1605,7 +1626,8 @@ function Journey({
   const paymentProblem =
     stage === "payment_failed" ||
     stage ===
-      "payment_cancelled";
+      "payment_cancelled" ||
+    stage === "payment_rejected";
 
   const steps: {
     label: string;

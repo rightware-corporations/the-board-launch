@@ -15,14 +15,21 @@ export class MockGatewayAdapter implements GatewayAdapter {
     };
   }
 
-  async getPaymentStatus(paymentSessionId: string) {
+  async getPaymentStatus(paymentId: string) {
     return {
-      paymentSessionId,
-      merchantReference: "THB-PENDING",
-      status: "pending" as const,
+      id: paymentId,
+      checkoutSessionId: paymentId,
+      externalReference: "THB-PENDING",
+      status: "PENDING",
+      effectiveStatus: "PENDING",
       amount: 0,
       currency: "MZN" as const,
-      paidAt: null,
+      provider: "mock",
+      confirmedAt: null,
+      manuallyAcceptedAt: null,
+      manuallyRejectedAt: null,
+      manualDecisionReason: null,
+      customerEvidence: null,
     };
   }
 }

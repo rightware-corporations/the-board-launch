@@ -21,6 +21,7 @@ const envSchema = z
     GATEWAY_BASE_URL: z.string().url().optional(),
     GATEWAY_API_KEY: z.string().optional(),
     GATEWAY_WEBHOOK_SECRET: z.string().min(12),
+    VEROX_WEBHOOK_SIGNING_SECRET: z.string().min(12).optional(),
   })
   .superRefine((value, ctx) => {
     if (value.GATEWAY_PROVIDER !== "verox") {
@@ -40,6 +41,14 @@ const envSchema = z
         code: z.ZodIssueCode.custom,
         path: ["GATEWAY_API_KEY"],
         message: "GATEWAY_API_KEY is required when GATEWAY_PROVIDER=verox",
+      });
+    }
+
+    if (!value.VEROX_WEBHOOK_SIGNING_SECRET?.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["VEROX_WEBHOOK_SIGNING_SECRET"],
+        message: "VEROX_WEBHOOK_SIGNING_SECRET is required when GATEWAY_PROVIDER=verox",
       });
     }
   });
