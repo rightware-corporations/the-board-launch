@@ -158,6 +158,9 @@ function GlobalFooter() {
             <p className="mt-2 text-[10px] tracking-[0.28em] uppercase text-muted-foreground">
               Big Players Forum 2026
             </p>
+            <p className="mt-1 text-[10px] tracking-[0.18em] text-muted-foreground">
+              5 de setembro de 2026
+            </p>
           </div>
 
           <nav className="flex flex-wrap justify-center md:justify-end gap-x-5 gap-y-2 text-[10px] tracking-[0.2em] uppercase text-muted-foreground">
@@ -174,7 +177,7 @@ function GlobalFooter() {
         </div>
 
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-t border-border/30 pt-5 text-[10px] tracking-[0.12em] text-muted-foreground">
-          <p>Plataforma tecnológica desenvolvida por RIGHTWARE.</p>
+          <p>Technology by RIGHTWARE</p>
           <p>© 2026 THE BOARD. Todos os direitos reservados.</p>
         </div>
       </div>

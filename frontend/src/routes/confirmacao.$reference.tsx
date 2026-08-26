@@ -670,6 +670,16 @@ function Confirmacao() {
               >
                 Big Players Forum 2026
               </div>
+              <div
+                style={{
+                  marginTop: "1.5mm",
+                  fontFamily: "Arial, Helvetica, sans-serif",
+                  fontSize: "6.5pt",
+                  color: "#d5d0c6",
+                }}
+              >
+                5 de setembro de 2026
+              </div>
             </div>
 
             <div
@@ -720,7 +730,7 @@ function Confirmacao() {
                 textTransform: "uppercase",
               }}
             >
-              Reserva · Pagamento Confirmado
+              Reserva · Registo Confirmado
             </div>
 
             <h1
@@ -745,8 +755,8 @@ function Confirmacao() {
                 color: "#b9b3aa",
               }}
             >
-              Documento de confirmação do pagamento associado
-              à sua reserva no THE BOARD.
+              Documento que confirma o registo da sua reserva no THE BOARD.
+              Não constitui comprovativo de pagamento.
             </p>
           </section>
 
@@ -1095,6 +1105,16 @@ function Confirmacao() {
               >
                 Big Players Forum 2026
               </div>
+              <div
+                style={{
+                  marginTop: "1.5mm",
+                  fontFamily: "Arial, Helvetica, sans-serif",
+                  fontSize: "5.4pt",
+                  color: "#99938a",
+                }}
+              >
+                5 de setembro de 2026
+              </div>
             </div>
 
             <div
@@ -1315,7 +1335,7 @@ function PrintableHeader({
       </div>
       <div style={{ textAlign: "center", marginTop: "18mm" }}>
         <div style={{ fontSize: "7pt", letterSpacing: "0.35em", color: "#d6aa37" }}>
-          THE BOARD · MAPUTO 2026
+          THE BOARD · MAPUTO · 5 de setembro de 2026
         </div>
         <h1 style={{ margin: "5mm 0 0", fontSize: "25pt", fontWeight: 400 }}>
           {title}
@@ -1339,7 +1359,7 @@ function PrintableNotice({ children }: { children: React.ReactNode }) {
 function PrintableFooter({ reference }: { reference: string }) {
   return (
     <footer style={{ marginTop: "auto", paddingTop: "12mm", borderTop: "1px solid rgba(207,160,42,0.3)", color: "#8f8980", fontSize: "7pt", display: "flex", justifyContent: "space-between", gap: "10mm" }}>
-      <span>THE BOARD · Big Players Forum 2026</span>
+      <span>THE BOARD · Big Players Forum 2026 · 5 de setembro de 2026</span>
       <span>Referência: {reference}</span>
     </footer>
   );

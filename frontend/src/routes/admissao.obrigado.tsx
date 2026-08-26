@@ -106,7 +106,7 @@ function ObrigadoPage() {
           </div>
 
           <p className="mt-16 text-[10px] tracking-[0.3em] uppercase text-muted-foreground">
-            Direção Executiva · Maputo, Junho de 2026
+            Direção Executiva · Maputo, 5 de setembro de 2026
           </p>
         </div>
       </section>

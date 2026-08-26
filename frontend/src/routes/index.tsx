@@ -10,7 +10,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Fórum executivo de finanças, investimentos e networking. 08 de Agosto de 2026, Hotel ONOMO Maputo. Acesso exclusivo a 200 participantes.",
+          "Fórum executivo de finanças, investimentos e networking. 5 de setembro de 2026, Hotel ONOMO Maputo. Acesso exclusivo a 200 participantes.",
       },
       { property: "og:title", content: "THE BOARD — Big Players Forum 2026" },
       {
@@ -139,7 +139,7 @@ function Landing() {
           </p>
           <div className="reveal-premium reveal-delay-3 mt-12 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto text-left">
             {[
-              { k: "Data", v: "08 Ago 2026" },
+              { k: "Data", v: "5 de setembro de 2026" },
               { k: "Local", v: "Hotel ONOMO" },
               { k: "Cidade", v: "Maputo, MZ" },
               { k: "Acesso", v: "200 lugares" },
@@ -209,7 +209,7 @@ function Landing() {
 
       <section id="agenda" className="py-28 scroll-mt-24 rw-section">
         <div className="max-w-5xl mx-auto px-6">
-          <SectionTitle eyebrow="03 — Agenda" title="Cronograma executivo" description="08 de Agosto de 2026 · Hotel ONOMO Maputo" />
+          <SectionTitle eyebrow="03 — Agenda" title="Cronograma executivo" description="5 de setembro de 2026 · Hotel ONOMO Maputo" />
           {scheduleError ? (
             <p className="text-center text-sm text-destructive">{scheduleError}</p>
           ) : scheduleEmpty ? (
@@ -366,7 +366,7 @@ function Landing() {
               Dossier de Patrocínio
             </Link>
           </div>
-          <p className="mt-10 text-xs tracking-[0.3em] uppercase text-muted-foreground">Direção Executiva · Maputo, Junho de 2026</p>
+          <p className="mt-10 text-xs tracking-[0.3em] uppercase text-muted-foreground">Direção Executiva · Maputo, 5 de setembro de 2026</p>
         </div>
       </section>
 

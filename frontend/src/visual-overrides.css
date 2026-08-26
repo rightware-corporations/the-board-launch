@@ -152,7 +152,7 @@
   }
 
   #contacto .relative > p:last-child::after {
-    content: "Direção Executiva · Maputo, Julho de 2026";
+    content: "Direção Executiva · Maputo, 5 de setembro de 2026";
     display: inline-block;
     font-size: 0.75rem;
     letter-spacing: 0.3em;
