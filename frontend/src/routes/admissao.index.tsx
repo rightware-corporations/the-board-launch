@@ -388,8 +388,8 @@ function AdmissaoPage() {
             </p>
 
             <p className="mt-4 text-xs text-muted-foreground leading-relaxed">
-              O backend confirmou que esta reserva está apta
-              para iniciar o processo de Admissão Executiva.
+              Reserva confirmada. A sua participação está pronta para
+              avançar para a etapa de Admissão Executiva.
               A candidatura ficará associada permanentemente
               a esta referência.
             </p>

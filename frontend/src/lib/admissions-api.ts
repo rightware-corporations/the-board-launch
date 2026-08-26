@@ -66,7 +66,7 @@ async function readApi<T>(response: Response): Promise<T> {
   try {
     payload = (await response.json()) as ApiEnvelope<T>;
   } catch {
-    throw new Error("Resposta inválida do servidor.");
+    throw new Error("Não foi possível concluir o pedido.");
   }
 
   if (!response.ok || !payload.ok) {
@@ -77,7 +77,7 @@ async function readApi<T>(response: Response): Promise<T> {
 
     throw new Error(
       message ||
-        "Não foi possível comunicar com o backend do THE BOARD.",
+        "Não foi possível comunicar com o THE BOARD.",
     );
   }
 

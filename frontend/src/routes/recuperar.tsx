@@ -102,7 +102,7 @@ function RecoverReservationPage() {
                 id="reservation-reference"
                 value={reference}
                 onChange={(event) => setReference(event.target.value)}
-                className="w-full bg-background/60 border border-border/60 focus:border-gold focus:outline-none px-4 py-3 text-sm text-foreground uppercase tracking-widest"
+                className="w-full bg-background/60 border border-border/60 focus:border-gold focus:outline-none px-4 py-3 text-base sm:text-sm text-foreground uppercase tracking-widest"
                 placeholder="THB-XXXXXXXX"
                 autoComplete="off"
                 required
@@ -121,7 +121,7 @@ function RecoverReservationPage() {
                 type="tel"
                 value={phone}
                 onChange={(event) => setPhone(event.target.value)}
-                className="w-full bg-background/60 border border-border/60 focus:border-gold focus:outline-none px-4 py-3 text-sm text-foreground"
+                className="w-full bg-background/60 border border-border/60 focus:border-gold focus:outline-none px-4 py-3 text-base sm:text-sm text-foreground"
                 placeholder="+258 84 123 4567"
                 autoComplete="tel"
                 required

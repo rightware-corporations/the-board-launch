@@ -439,7 +439,7 @@ function Comprar() {
 
             <div className="text-xs text-muted-foreground leading-relaxed border-l border-gold/40 pl-4">
               Nome, preço e disponibilidade do acesso
-              são carregados diretamente do backend
+              são atualizados de acordo com a oferta disponível
               do THE BOARD.
             </div>
           </aside>

@@ -157,7 +157,7 @@ async function readApi<T>(
 
     throw new Error(
       message ||
-        "Não foi possível comunicar com o backend do THE BOARD.",
+        "Não foi possível comunicar com o THE BOARD.",
     );
   }
 

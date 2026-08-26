@@ -468,7 +468,7 @@ function Confirmacao() {
               </p>
 
               <p>
-                O backend confirmou o pagamento associado a esta reserva.
+                O pagamento associado a esta reserva foi confirmado.
                 Pode guardar o comprovativo de pagamento separadamente.
               </p>
 
@@ -1137,13 +1137,13 @@ function AdmissionJourneyPanel({
   let label = "Bloqueada";
   let title = "Admissão ainda não disponível";
   let body =
-    "A admissão será liberada depois de o backend confirmar o pagamento.";
+    "A admissão será liberada depois de o pagamento ser confirmado.";
 
   if (paymentConfirmed && admissionStatus === "admission_available") {
     label = "Disponível";
     title = "Pode continuar para admissão";
     body =
-      "O pagamento foi autorizado pelo backend. A candidatura permanece sujeita a análise executiva.";
+      "O pagamento foi confirmado. A candidatura permanece sujeita a análise executiva.";
   } else if (
     admissionStatus === "admission_under_review" ||
     admissionStatus === "admission_submitted"

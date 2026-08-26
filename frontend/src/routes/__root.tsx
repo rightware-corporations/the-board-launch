@@ -136,7 +136,48 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Outlet />
+      <div className="min-h-screen flex flex-col">
+        <div className="flex-1">
+          <Outlet />
+        </div>
+        <GlobalFooter />
+      </div>
     </QueryClientProvider>
+  );
+}
+
+function GlobalFooter() {
+  return (
+    <footer className="border-t border-border/40 bg-background px-6 py-8 print:hidden">
+      <div className="max-w-7xl mx-auto flex flex-col gap-6 text-center md:text-left">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-5">
+          <div>
+            <p className="font-display text-lg tracking-[0.25em] text-foreground">
+              THE <span className="text-gold">BOARD</span>
+            </p>
+            <p className="mt-2 text-[10px] tracking-[0.28em] uppercase text-muted-foreground">
+              Big Players Forum 2026
+            </p>
+          </div>
+
+          <nav className="flex flex-wrap justify-center md:justify-end gap-x-5 gap-y-2 text-[10px] tracking-[0.2em] uppercase text-muted-foreground">
+            <span>Privacidade</span>
+            <span>Termos</span>
+            <span>Cookies</span>
+            <a
+              href="mailto:reservas@theboard-forum.com"
+              className="hover:text-gold transition"
+            >
+              Contactos
+            </a>
+          </nav>
+        </div>
+
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-t border-border/30 pt-5 text-[10px] tracking-[0.12em] text-muted-foreground">
+          <p>Plataforma tecnológica desenvolvida por RIGHTWARE.</p>
+          <p>© 2026 THE BOARD. Todos os direitos reservados.</p>
+        </div>
+      </div>
+    </footer>
   );
 }

@@ -77,7 +77,7 @@ async function readApi<T>(
       (await response.json()) as ApiEnvelope<T>;
   } catch {
     throw new Error(
-      "Resposta inválida do servidor.",
+      "Não foi possível concluir o pedido.",
     );
   }
 

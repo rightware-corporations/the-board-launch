@@ -260,9 +260,9 @@ function ReservaResumo() {
             </p>
 
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Ao confirmar, o THE BOARD cria a referência oficial da reserva
-              no servidor. A etapa financeira será processada pelo backend e
-              pelo gateway de pagamento configurado.
+              Ao confirmar, o THE BOARD cria a referência oficial da reserva.
+              A etapa financeira será concluída através do percurso de
+              pagamento seguro.
             </p>
           </section>
 

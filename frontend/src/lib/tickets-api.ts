@@ -37,7 +37,7 @@ async function readApi<T>(
   try {
     payload = (await response.json()) as ApiEnvelope<T>;
   } catch {
-    throw new Error("Resposta inválida do servidor.");
+    throw new Error("Não foi possível atualizar os acessos disponíveis.");
   }
 
   if (!response.ok || !payload.ok) {
